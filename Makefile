@@ -52,7 +52,7 @@ GFXBUILD	:=	$(ROMFS)/gfx
 TIME := $(shell date +"%Y-%m-%d %H:%M:%S %Z")
 #---------------------------------------------------------------------------------
 APP_VER					:= 84
-APP_TITLE				:= 3dstube
+APP_TITLE				:= 3dstubeDBG
 APP_DESCRIPTION				:= A faster YouTube client for the 3DS
 APP_AUTHOR				:= Meer
 PRODUCT_CODE				:= CTR-3DT
