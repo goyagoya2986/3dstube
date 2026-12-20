@@ -1,4 +1,5 @@
 ﻿#include "headers.hpp"
+#include "../boot_mark.hpp"
 
 void Logger::init() { osTickCounterStart(&stopwatch); }
 void Logger::log(LogLevel level, const std::string &str) {
@@ -14,6 +15,13 @@ void Logger::log(LogLevel level, const std::string &str) {
 		draw_offset_y++;
 	}
 	logs.push_back({acc_time, level, std::string(time_str) + " " + str.substr(0, 120)});
+	{ // DEBUG: mirror the first lines to the SD card so a hang during startup leaves a trace
+		static int boot_log_lines = 0;
+		if (boot_log_lines < 400) {
+			boot_log_lines++;
+			boot_mark(logs.back().str.c_str());
+		}
+	}
 	if (logs.size() > MAX_BUFFERED_LINES) {
 		logs.pop_front(), draw_offset_y--;
 	}
