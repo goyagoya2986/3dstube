@@ -51,10 +51,15 @@ void Menu_init(void) {
 	svcSetThreadPriority(CUR_THREAD_HANDLE, DEF_THREAD_PRIORITY_HIGH - 1);
 
 	logger.info(DEF_MENU_INIT_STR, "Initializing services...");
+	logger.info("boot", "before fsInit");
 	LOG_IF_ERROR(fsInit());
+	logger.info("boot", "before acInit");
 	LOG_IF_ERROR(acInit());
+	logger.info("boot", "before aptInit");
 	LOG_IF_ERROR(aptInit());
+	logger.info("boot", "before mcuHwcInit");
 	LOG_IF_ERROR(mcuHwcInit());
+	logger.info("boot", "before ptmuInit");
 	LOG_IF_ERROR(ptmuInit());
 	{
 		constexpr int SOC_BUFFERSIZE = 0x100000;
@@ -65,10 +70,15 @@ void Menu_init(void) {
 			LOG_IF_ERROR(socInit(soc_buffer, SOC_BUFFERSIZE));
 		}
 	}
+	logger.info("boot", "before sslcInit");
 	LOG_IF_ERROR(sslcInit(0));
+	logger.info("boot", "before romfsInit");
 	LOG_IF_ERROR(romfsInit());
+	logger.info("boot", "before cfguInit");
 	LOG_IF_ERROR(cfguInit());
+	logger.info("boot", "before amInit");
 	LOG_IF_ERROR(amInit());
+	logger.info("boot", "before ndspInit");
 	LOG_IF_ERROR((sound_init_result = ndspInit())); // 0xd880A7FA if ndsp firmware is lacking
 	LOG_IF_ERROR(APT_SetAppCpuTimeLimit(30));
 	lock_network_state();
@@ -97,14 +107,19 @@ void Menu_init(void) {
 		threadFree(core_3);
 	}
 
+	logger.info("boot", "before Draw_init");
 	LOG_IF_ERROR(Draw_init(var_model != CFG_MODEL_2DS).code);
+	logger.info("boot", "after Draw_init");
 	Draw_frame_ready();
 	Draw_screen_ready(0, DEF_DRAW_BLACK); // Black prevents flashing.
 	Draw_screen_ready(1, DEF_DRAW_BLACK); // Same here
 	Draw_screen_ready(2, DEF_DRAW_BLACK); // Same here
 	Draw_apply_draw();
+	logger.info("boot", "first black frame presented");
 
+	logger.info("boot", "before Extfont_init");
 	Extfont_init();
+	logger.info("boot", "after Extfont_init");
 	for (int i = 0; i < FONT_BLOCK_NUM; i++) {
 		Extfont_request_extfont_status(i, true);
 	}
@@ -112,10 +127,12 @@ void Menu_init(void) {
 		Extfont_request_sysfont_status(i, true);
 	}
 
+	logger.info("boot", "fonts requested");
 	menu_thread_run = true;
 	menu_worker_thread =
 	    threadCreate(Menu_worker_thread, (void *)(""), DEF_STACKSIZE, DEF_THREAD_PRIORITY_REALTIME, 1, false);
 
+	logger.info("boot", "worker thread created");
 	// Get Wi-Fi state from shared memory #0x1FF81067
 	var_wifi_state = *(u8 *)0x1FF81067;
 	// Wait for the 3DS's Wi-Fi to (hopefully) hurry up.
@@ -139,22 +156,37 @@ void Menu_init(void) {
 		}
 	}
 
+	logger.info("boot", "before Sem_init");
 	Sem_init();
+	logger.info("boot", "after Sem_init");
 	Sem_suspend();
+	logger.info("boot", "before VideoPlayer_init");
 	VideoPlayer_init();
+	logger.info("boot", "after VideoPlayer_init");
 	VideoPlayer_suspend();
+	logger.info("boot", "before Channel_init");
 	Channel_init();
+	logger.info("boot", "after Channel_init");
 	Channel_suspend();
+	logger.info("boot", "before About_init");
 	About_init();
+	logger.info("boot", "after About_init");
 	About_suspend();
+	logger.info("boot", "before History_init");
 	History_init();
+	logger.info("boot", "after History_init");
 	History_suspend();
+	logger.info("boot", "before Search_init");
 	Search_init();
+	logger.info("boot", "after Search_init");
 	Search_suspend();
 	// add here
+	logger.info("boot", "before Home_init");
 	Home_init(); // first running
+	logger.info("boot", "after Home_init");
 	global_current_scene = SceneType::HOME;
 
+	logger.info("boot", "all scenes initialized");
 	thumbnail_downloader_thread = threadCreate(thumbnail_downloader_thread_func, (void *)(""), DEF_STACKSIZE,
 	                                           DEF_THREAD_PRIORITY_NORMAL, 0, false);
 	async_task_thread = threadCreate(async_task_thread_func, NULL, DEF_STACKSIZE, DEF_THREAD_PRIORITY_NORMAL, 0, false);
